@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rhythmic Remedy — 治療ガイド v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;600&family=Rajdhani:wght@500;600;700&display=swap');
+:root{
+  --bg:#06111e;--bg2:#0b1e34;--bg3:#0f2847;
+  --cyan:#00d4e8;--cyan2:#7ee8f5;--cyan3:rgba(0,212,232,0.12);
+  --gold:#e8b84b;--gold2:#f5d580;--gold3:rgba(232,184,75,0.12);
+  --red:#e84b6e;--red3:rgba(232,75,110,0.12);
+  --green:#38c77a;--green3:rgba(56,199,122,0.12);
+  --white:#edf2f7;--white2:#a0b4c8;--white3:rgba(255,255,255,0.06);
+  --border:rgba(0,212,232,0.18);--radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(0,212,232,0.3);border-radius:3px}
+
+/* BG */
+.bg{position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(0,80,160,0.2),transparent 55%),
+             radial-gradient(ellipse 50% 60% at 85% 85%,rgba(0,180,210,0.1),transparent 55%),
+             var(--bg)}
+.bg::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(0,212,232,0.04) 1px,transparent 0);background-size:36px 36px}
+
+/* LAYOUT */
+#app{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 16px 80px}
+
+/* HEADER */
+header{display:flex;align-items:center;gap:14px;padding:22px 0 18px;border-bottom:1px solid var(--border);margin-bottom:22px}
+.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--bg3),var(--cyan));display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:20px;color:#fff;box-shadow:0 0 20px rgba(0,212,232,0.35);flex-shrink:0}
+.hd-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:22px;letter-spacing:2px}
+.hd-sub{font-size:11px;color:var(--cyan2);letter-spacing:1px;margin-top:2px}
+.hd-badges{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid}
+.badge.new{border-color:var(--green);color:var(--green);background:var(--green3)}
+
+/* STATUS */
+.status{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:12px;padding:10px 16px;margin-bottom:18px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.status-txt{font-size:13px;color:var(--white2)}
+.status-txt b{color:var(--white)}
+
+/* NAV TABS */
+.nav{display:flex;gap:3px;background:rgba(0,0,0,0.35);border-radius:12px;padding:4px;margin-bottom:20px;flex-wrap:wrap}
+.nav-btn{flex:1;min-width:70px;padding:9px 10px;border-radius:9px;border:none;background:transparent;color:var(--white2);font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-weight:500;transition:all .2s;white-space:nowrap;text-align:center}
+.nav-btn.on{background:linear-gradient(135deg,var(--bg3),rgba(0,212,232,0.35));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,0.1)}
+.tab{display:none}.tab.on{display:block}
+
+/* CARDS */
+.card{background:rgba(11,30,52,0.9);border:1px solid var(--border);border-radius:var(--radius);padding:20px;backdrop-filter:blur(12px);margin-bottom:18px}
+.card-title{font-family:'Noto Serif JP',serif;font-size:15px;color:var(--cyan2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* CHAT */
+#chat-msgs{min-height:100px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;padding-right:4px}
+.msg{display:flex;gap:9px;align-items:flex-start;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.u{flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.msg.b .av{background:linear-gradient(135deg,var(--bg3),var(--cyan));color:#fff}
+.msg.u .av{background:linear-gradient(135deg,var(--gold),#f08c3a);color:#fff}
+.bubble{max-width:76%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.75}
+.msg.b .bubble{background:rgba(0,212,232,0.08);border:1px solid rgba(0,212,232,0.18);border-radius:4px 12px 12px 12px}
+.msg.u .bubble{background:rgba(232,184,75,0.1);border:1px solid rgba(232,184,75,0.25);border-radius:12px 4px 12px 12px}
+.quick-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.qb{padding:5px 13px;border-radius:18px;border:1px solid var(--border);background:rgba(0,212,232,0.07);color:var(--cyan2);font-size:11.5px;cursor:pointer;transition:all .2s;font-family:'Noto Sans JP',sans-serif}
+.qb:hover{background:rgba(0,212,232,0.2);color:#fff;border-color:var(--cyan)}
+.input-row{display:flex;gap:9px}
+#ci{flex:1;padding:11px 14px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--white);font-size:13.5px;font-family:'Noto Sans JP',sans-serif;outline:none;transition:border-color .2s}
+#ci:focus{border-color:var(--cyan)}
+#ci::placeholder{color:rgba(160,180,200,.4)}
+#sb{padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,var(--bg3),var(--cyan));border:none;color:#fff;font-size:13px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-weight:500;white-space:nowrap}
+#sb:hover{box-shadow:0 0 16px rgba(0,212,232,.4)}
+
+/* SEARCH BAR */
+.search-wrap{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.search-inp{flex:1;min-width:200px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--white);font-size:13px;font-family:'Noto Sans JP',sans-serif;outline:none}
+.search-inp:focus{border-color:var(--cyan)}
+.search-inp::placeholder{color:rgba(160,180,200,.35)}
+.filter-btns{display:flex;gap:6px;flex-wrap:wrap}
+.fb{padding:6px 12px;border-radius:18px;border:1px solid var(--border);background:transparent;color:var(--white2);font-size:11px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:all .2s}
+.fb.on{background:rgba(0,212,232,0.15);border-color:var(--cyan);color:var(--cyan2)}
+.fb.ft{border-color:var(--gold);color:var(--gold2)}
+.fb.fr{border-color:var(--green);color:var(--green)}
+.fb.fg{border-color:var(--cyan);color:var(--cyan2)}
+.fb.fn{border-color:var(--red);color:var(--red)}
+
+/* CODE TABLE */
+.code-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.code-table th{background:rgba(0,212,232,0.1);color:var(--cyan2);padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:500}
+.code-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--white2);vertical-align:middle}
+.code-table tr:hover td{background:rgba(255,255,255,0.03);cursor:pointer}
+.code-num{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:600;color:var(--cyan)}
+.mk{display:inline-block;width:18px;height:18px;border-radius:5px;text-align:center;line-height:18px;font-size:11px}
+.mk.t{background:rgba(232,184,75,0.2);color:var(--gold2)}
+.mk.r{background:rgba(56,199,122,0.2);color:var(--green)}
+.mk.g{background:rgba(0,212,232,0.2);color:var(--cyan2)}
+.mk.n{background:rgba(232,75,110,0.2);color:var(--red)}
+.mk.k{background:rgba(150,100,250,0.2);color:#c8a0ff}
+.time-chip{background:rgba(255,255,255,0.07);padding:2px 8px;border-radius:8px;font-size:11px}
+
+/* TREATMENT GRID */
+.treat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.treat-grid{grid-template-columns:1fr}}
+
+/* BODY DIAGRAM */
+.body-wrap{display:flex;justify-content:center;position:relative;margin:10px 0}
+.body-area{position:relative;width:200px}
+.body-area svg{width:100%;height:auto}
+.ep{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);cursor:pointer;transition:transform .2s;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff}
+.ep.pos{background:rgba(0,212,232,.8);border:2px solid #fff;box-shadow:0 0 8px var(--cyan);animation:epulse 2.5s ease-in-out infinite}
+.ep.neg{background:rgba(232,75,110,.8);border:2px solid #fff;box-shadow:0 0 8px var(--red);animation:epulse2 2.5s ease-in-out infinite}
+@keyframes epulse{0%{box-shadow:0 0 0 0 rgba(0,212,232,.5)}70%{box-shadow:0 0 0 7px rgba(0,212,232,0)}100%{box-shadow:0 0 0 0 rgba(0,212,232,0)}}
+@keyframes epulse2{0%{box-shadow:0 0 0 0 rgba(232,75,110,.5)}70%{box-shadow:0 0 0 7px rgba(232,75,110,0)}100%{box-shadow:0 0 0 0 rgba(232,75,110,0)}}
+.ep:hover{transform:translate(-50%,-50%) scale(1.4)}
+.ep-lbl{position:absolute;font-size:9px;color:var(--white2);white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000}
+.body-view-btns{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.vb{padding:5px 14px;border-radius:18px;border:1px solid var(--border);background:transparent;color:var(--white2);font-size:11px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:all .2s}
+.vb.on{background:rgba(0,212,232,0.15);border-color:var(--cyan);color:#fff}
+.ep-legend{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:11px;color:var(--white2)}
+.ep-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px;border:1.5px solid #fff}
+
+/* CODE RECS */
+.code-rec{background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.cr-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.cr-row:last-child{border-bottom:none}
+.cr-num{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--cyan);min-width:44px}
+.cr-name{font-size:12.5px;color:var(--white);font-weight:500}
+.cr-time{font-size:11px;color:var(--white2)}
+
+/* TSUBO BOX */
+.tsubo-box{background:var(--gold3);border:1px solid rgba(232,184,75,0.22);border-radius:12px;padding:12px;margin-top:10px}
+.tsubo-box h3{font-size:12px;color:var(--gold2);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.tsubo-tags{display:flex;flex-wrap:wrap;gap:7px}
+.tt{padding:4px 11px;border-radius:16px;background:rgba(232,184,75,0.12);border:1px solid rgba(232,184,75,0.28);color:var(--gold2);font-size:11.5px;cursor:pointer;transition:all .2s}
+.tt:hover{background:rgba(232,184,75,0.25)}
+
+/* COND GRID */
+.cond-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.cb{padding:10px 8px;border-radius:12px;background:var(--white3);border:1px solid var(--border);color:var(--white2);font-size:11.5px;cursor:pointer;transition:all .2s;text-align:center;font-family:'Noto Sans JP',sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cb .cem{font-size:20px}
+.cb:hover,.cb.on{background:rgba(0,212,232,0.12);border-color:var(--cyan);color:#fff}
+
+/* DEVICE */
+.dev-frame{background:linear-gradient(135deg,#131f2e,#0a1320);border:2px solid rgba(0,212,232,0.3);border-radius:14px;padding:18px;max-width:460px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.dev-screen{background:#000;border:1px solid rgba(0,212,232,.4);border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.ds-code{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--cyan);letter-spacing:4px}
+.dev-leds{display:flex;flex-direction:column;gap:4px}
+.led-row{display:flex;gap:4px;align-items:center}
+.led{width:7px;height:7px;border-radius:50%;background:#111;transition:all .3s}
+.led.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.led.onc{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.led-lbl{font-size:9px;color:rgba(160,180,200,.4);width:52px}
+.dev-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.db{padding:9px 5px;border-radius:7px;border:1px solid rgba(255,255,255,.12);font-size:11px;cursor:pointer;transition:all .2s;font-family:'Noto Sans JP',sans-serif;font-weight:500;text-align:center;background:transparent;color:var(--white2)}
+.db:hover{border-color:var(--cyan);color:#fff}
+.db.g{background:var(--green3);color:var(--green);border-color:rgba(56,199,122,.3)}
+.db.c{background:var(--cyan3);color:var(--cyan);border-color:rgba(0,212,232,.3)}
+.db.r{background:var(--red3);color:var(--red);border-color:rgba(232,75,110,.3)}
+.db.start{background:rgba(0,212,232,.25);color:#fff;border-color:var(--cyan);font-weight:700;font-size:12px}
+.vol-wrap{margin-top:8px}
+.vol-wrap label{font-size:12px;color:var(--white2);display:flex;justify-content:space-between}
+input[type=range]{width:100%;margin-top:5px;-webkit-appearance:none;height:4px;background:linear-gradient(to right,var(--cyan) 50%,rgba(255,255,255,.1) 50%);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);cursor:pointer}
+.step-guide{background:rgba(0,212,232,.05);border:1px solid rgba(0,212,232,.13);border-radius:11px;padding:14px;margin-top:12px}
+.step-guide h3{font-size:12.5px;color:var(--cyan2);margin-bottom:9px}
+.step-list{display:flex;flex-direction:column;gap:7px;counter-reset:s}
+.si{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--white2);line-height:1.65;counter-increment:s}
+.si::before{content:counter(s);min-width:20px;height:20px;border-radius:50%;background:var(--cyan);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.si b{color:var(--white)}
+
+/* JOURNAL */
+.jnl-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:600px){.jnl-form{grid-template-columns:1fr}}
+.jf-group{display:flex;flex-direction:column;gap:5px}
+.jf-group label{font-size:11.5px;color:var(--white2)}
+.jf-inp,.jf-sel,.jf-ta{padding:9px 12px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--white);font-family:'Noto Sans JP',sans-serif;font-size:13px;outline:none;width:100%}
+.jf-inp:focus,.jf-sel:focus,.jf-ta:focus{border-color:var(--cyan)}
+.jf-ta{resize:vertical;min-height:70px;grid-column:1/-1}
+.jf-sel option{background:var(--bg2)}
+.btn-primary{padding:10px 20px;border-radius:10px;background:linear-gradient(135deg,var(--bg3),var(--cyan));border:none;color:#fff;font-size:13px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-weight:500;transition:all .2s}
+.btn-primary:hover{box-shadow:0 0 16px rgba(0,212,232,.4);transform:scale(1.02)}
+.btn-danger{padding:8px 14px;border-radius:8px;background:var(--red3);border:1px solid var(--red);color:var(--red);font-size:11.5px;cursor:pointer;font-family:'Noto Sans JP',sans-serif}
+.jnl-list{display:flex;flex-direction:column;gap:10px}
+.jnl-item{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:11px;padding:14px;animation:fadeUp .3s ease}
+.ji-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ji-date{font-family:'Rajdhani',sans-serif;font-size:15px;color:var(--cyan);font-weight:600}
+.ji-cond{padding:3px 10px;border-radius:10px;background:var(--cyan3);border:1px solid rgba(0,212,232,.25);color:var(--cyan2);font-size:11.5px}
+.ji-codes{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.cc{display:inline-block;padding:2px 8px;border-radius:7px;background:rgba(0,212,232,.12);color:var(--cyan);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600}
+.ji-note{font-size:12.5px;color:var(--white2);line-height:1.7}
+.ji-rate{font-size:18px;margin-left:auto}
+.jnl-empty{text-align:center;padding:32px;color:var(--white2);font-size:13px}
+
+/* MERIDIAN */
+.mer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.mc{background:var(--gold3);border:1px solid rgba(232,184,75,.2);border-radius:12px;padding:12px;cursor:pointer;transition:all .2s}
+.mc:hover{background:rgba(232,184,75,.15);border-color:var(--gold)}
+.mc-name{font-family:'Noto Serif JP',serif;font-size:13px;color:var(--gold2);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.mc-info{font-size:11px;color:var(--white2);line-height:1.65}
+
+/* POPUP */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.popup{background:linear-gradient(135deg,var(--bg2),var(--bg));border:1px solid var(--border);border-radius:18px;padding:24px;max-width:420px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:popIn .3s ease;position:relative;max-height:85vh;overflow-y:auto}
+@keyframes popIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+.popup h2{font-family:'Noto Serif JP',serif;font-size:18px;color:var(--gold2);margin-bottom:4px}
+.popup-sub{font-size:11.5px;color:var(--cyan2);margin-bottom:14px;letter-spacing:.5px}
+.popup p,.popup li{font-size:13px;line-height:1.8;color:var(--white2);margin-bottom:8px}
+.popup b{color:var(--white)}
+.popup-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.1);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.popup-close:hover{background:rgba(255,255,255,.2)}
+
+/* INFO/WARN */
+.info{background:rgba(0,212,232,.06);border-left:3px solid var(--cyan);border-radius:0 9px 9px 0;padding:10px 14px;font-size:12.5px;color:var(--white2);line-height:1.75;margin:10px 0}
+.warn{background:rgba(255,140,66,.07);border-left:3px solid #ff8c42;border-radius:0 9px 9px 0;padding:10px 14px;font-size:12.5px;color:var(--white2);line-height:1.75;margin:10px 0}
+
+/* TSUBO ANIM */
+.tsubo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tsubo-point{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,rgba(232,184,75,.6),rgba(232,184,75,.1));border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gold2);cursor:pointer;animation:tpulse 2s ease-in-out infinite}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(232,184,75,.5),0 0 12px rgba(232,184,75,.3)}50%{box-shadow:0 0 0 10px rgba(232,184,75,0),0 0 20px rgba(232,184,75,.5)}}
+.tsubo-point:hover{transform:scale(1.2)}
+.meridian-line{width:2px;height:24px;background:linear-gradient(to bottom,rgba(232,184,75,.5),rgba(232,184,75,.1))}
+.tsubo-name{font-size:10px;color:var(--gold2);text-align:center;margin-top:-4px}
+
+/* VOICE */
+#voice-status{font-size:12px;color:var(--cyan2);margin-top:6px;min-height:16px}
+.speaking{animation:colorFlash 1s ease-in-out infinite}
+@keyframes colorFlash{0%,100%{color:var(--cyan2)}50%{color:var(--cyan)}}
+
+/* RATING */
+.rating{display:flex;gap:8px}
+.star{font-size:22px;cursor:pointer;transition:transform .15s;opacity:.4}
+.star.on{opacity:1}
+.star:hover{transform:scale(1.2)}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.pg-btn{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--white2);font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:all .2s}
+.pg-btn.on{background:var(--cyan3);border-color:var(--cyan);color:#fff}
+.pg-btn:hover:not(.on){border-color:var(--cyan);color:var(--cyan2)}
+.pg-info{font-size:12px;color:var(--white2)}
+
+h3.sec-h{font-size:13px;color:var(--white2);margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+
+.chip{display:inline-block;padding:3px 9px;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600}
+.chip.cyan{background:rgba(0,212,232,.15);color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="app">
+
+<header>
+  <div class="logo">RR</div>
+  <div>
+    <div class="hd-title">RHYTHMIC REMEDY</div>
+    <div class="hd-sub">治療ガイドシステム v2.0 — 360コード対応</div>
+  </div>
+  <div class="hd-badges">
+    <span class="badge new">🆕 全360コード</span>
+    <span class="badge new">📔 治療日誌</span>
+    <span class="badge new">🔊 音声ガイド</span>
+  </div>
+</header>
+
+<div class="status">
+  <div class="status-dot"></div>
+  <div class="status-txt" id="stxt"><b>準備完了</b> — 症状を入力するか、下のタブから機能を選んでください</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn on" onclick="switchTab('chat')">💬 相談</button>
+  <button class="nav-btn" onclick="switchTab('treat')">⚡ 治療</button>
+  <button class="nav-btn" onclick="switchTab('codes')">📋 コード表</button>
+  <button class="nav-btn" onclick="switchTab('device')">📟 操作</button>
+  <button class="nav-btn" onclick="switchTab('meridian')">☯ 経絡</button>
+  <button class="nav-btn" onclick="switchTab('journal')">📔 日誌</button>
+</div>
+
+<!-- TAB: CHAT -->
+<div id="tab-chat" class="tab on">
+  <div class="card">
+    <div class="card-title">💬 症状・お悩み相談</div>
+    <div id="chat-msgs">
+      <div class="msg b"><div class="av">RR</div><div class="bubble">こんにちは！リズミックレメディ治療ガイドです🐬<br>症状・部位・お悩みをお気軽にご入力ください。<b>全360コード</b>から最適な治療プロトコルをご案内します。</div></div>
+    </div>
+    <div class="quick-wrap">
+      <button class="qb" onclick="qs('肩こり・首の痛み')">肩こり・首の痛み</button>
+      <button class="qb" onclick="qs('腰痛')">腰痛</button>
+      <button class="qb" onclick="qs('膝の痛み')">膝の痛み</button>
+      <button class="qb" onclick="qs('疲労・倦怠感')">疲労・倦怠感</button>
+      <button class="qb" onclick="qs('不眠症')">不眠症</button>
+      <button class="qb" onclick="qs('頭痛')">頭痛</button>
+      <button class="qb" onclick="qs('冷え性')">冷え性</button>
+      <button class="qb" onclick="qs('免疫力向上')">免疫力向上</button>
+      <button class="qb" onclick="qs('消化不良・胃の不調')">消化不良・胃</button>
+      <button class="qb" onclick="qs('アレルギー・花粉症')">アレルギー・花粉症</button>
+      <button class="qb" onclick="qs('高血圧')">高血圧</button>
+      <button class="qb" onclick="qs('糖尿病')">糖尿病</button>
+    </div>
+    <div class="input-row">
+      <input id="ci" type="text" placeholder="症状・部位・お悩みを入力…" onkeydown="if(event.key==='Enter')sendMsg()"/>
+      <button id="sb" onclick="sendMsg()">送信</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: TREATMENT -->
+<div id="tab-treat" class="tab">
+  <div class="treat-grid">
+    <div class="card">
+      <div class="card-title">⚡ 電極配置</div>
+      <div class="body-view-btns">
+        <button class="vb on" onclick="setView('front',this)">前面</button>
+        <button class="vb" onclick="setView('back',this)">背面</button>
+        <button class="vb" onclick="setView('side',this)">側面</button>
+      </div>
+      <div class="info" id="ep-info">症状を選択すると電極配置が表示されます</div>
+      <div class="body-wrap">
+        <div class="body-area" id="body-area">
+          <svg id="body-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+      <div class="ep-legend">
+        <span><span class="ep-dot" style="background:rgba(0,212,232,.8)"></span>＋極（陽極）</span>
+        <span><span class="ep-dot" style="background:rgba(232,75,110,.8)"></span>ー極（陰極）</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔢 推奨コード</div>
+      <div class="code-rec" id="code-rec"><div style="text-align:center;padding:16px;color:var(--white2);font-size:13px">症状を選択してください</div></div>
+      <div id="tsubo-sec" style="display:none">
+        <div class="tsubo-box">
+          <h3>☯ 関連ツボ・経絡</h3>
+          <div id="tsubo-list" class="tsubo-tags"></div>
+        </div>
+        <div id="tsubo-anim-sec" class="tsubo-anim" style="margin-top:12px"></div>
+      </div>
+      <div id="treat-warn" style="display:none" class="warn">⚠️ 急性炎症・発熱時・皮膚疾患部位・心臓ペースメーカー装着者は使用を避け、必ず医師にご相談ください。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🩺 症状から選択</div>
+    <div class="cond-grid" id="cond-grid"></div>
+  </div>
+</div>
+
+<!-- TAB: CODE TABLE (360 codes) -->
+<div id="tab-codes" class="tab">
+  <div class="card">
+    <div class="card-title">📋 全コード表（360件）</div>
+    <div class="search-wrap">
+      <input class="search-inp" id="code-search" type="text" placeholder="コード番号・症状名で検索…" oninput="renderCodeTable()"/>
+      <div class="filter-btns">
+        <button class="fb" id="fb-all" onclick="setFilter('all')">全て</button>
+        <button class="fb ft" id="fb-t" onclick="setFilter('t')">♥ 体質改善</button>
+        <button class="fb fr" id="fb-r" onclick="setFilter('r')">☆ リラックス</button>
+        <button class="fb fg" id="fb-g" onclick="setFilter('g')">☺ ガン予防</button>
+        <button class="fb fn" id="fb-n" onclick="setFilter('n')">◆ 難病</button>
+        <button class="fb" id="fb-k" onclick="setFilter('k')" style="border-color:#c8a0ff;color:#c8a0ff">◎ 菌・ウイルス</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="code-table" id="code-table-el">
+        <thead><tr>
+          <th>コード</th><th>疾患名・症状</th><th>時間</th><th>分類</th>
+        </tr></thead>
+        <tbody id="code-tbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ クイックコード（001〜024）</div>
+    <div id="quick-table"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🌙 就寝時コード（025〜030）</div>
+    <div id="sleep-table"></div>
+  </div>
+</div>
+
+<!-- TAB: DEVICE -->
+<div id="tab-device" class="tab">
+  <div class="card">
+    <div class="card-title">📟 デバイス操作ガイド</div>
+    <div class="dev-frame">
+      <div style="text-align:center;font-family:'Rajdhani',sans-serif;letter-spacing:3px;color:rgba(160,180,200,.4);font-size:10px;margin-bottom:10px">RHYTHMIC REMEDY</div>
+      <div class="dev-screen">
+        <div>
+          <div style="font-size:9px;color:rgba(0,212,232,.5);margin-bottom:3px">Code / Time</div>
+          <div class="ds-code" id="ds">0001</div>
+        </div>
+        <div class="dev-leds">
+          <div class="led-row"><span class="led-lbl">Output Lv</span></div>
+          <div class="led-row" id="oleds"><div class="led" id="l1"></div><div class="led" id="l2"></div><div class="led" id="l3"></div><div class="led" id="l4"></div><div class="led" id="l5"></div></div>
+          <div class="led-row" style="margin-top:5px"><span class="led-lbl">Volt / Curr</span></div>
+          <div class="led-row"><div class="led" id="vled"></div><div class="led" id="cled"></div></div>
+        </div>
+      </div>
+      <div class="dev-btns">
+        <button class="db g" onclick="dUp()">▲ Up</button>
+        <button class="db g" onclick="dDown()">▼ Down</button>
+        <button class="db c" onclick="dDisplay()">■ Display</button>
+        <button class="db c" onclick="dMemory()">■ Memory</button>
+        <button class="db r" onclick="dOutput()">■ Output</button>
+        <button class="db start" onclick="dStart()" id="dstart">■ Start/Stop</button>
+        <button class="db r" onclick="dPower()">⏻ 電源</button>
+        <button class="db" onclick="dReset()">↺ Reset</button>
+      </div>
+      <div class="vol-wrap">
+        <label>出力レベル <span id="lv">3</span>/5</label>
+        <input type="range" min="1" max="5" value="3" id="lvsl" oninput="dLevel(this.value)">
+      </div>
+    </div>
+    <div class="step-guide">
+      <h3>📋 設定手順</h3>
+      <div class="step-list">
+        <div class="si">右側面の<b>電源ボタン</b>を押してON → 「<b>0001</b>」表示（クイックコードモード）</div>
+        <div class="si">パッドを患部に当て、<b>Output 1端子</b>にパットケーブルを接続</div>
+        <div class="si"><b>▲▼</b>でコード番号を選択（左3桁=コード、残り=残り時間）</div>
+        <div class="si">複数コード設定：<b>■ Memory</b>を押して「<b>1001</b>」表示後、順番に入力（最大8個）</div>
+        <div class="si"><b>■ Start/Stop</b>を押して開始 → 橙色LED点灯で動作開始</div>
+        <div class="si">出力強さは<b>▲▼</b>で調整（切替直後15〜30秒は変更不可）</div>
+        <div class="si"><b>■ Display</b>を押すと施術中の設定確認（1番目・2番目・最後のコードを順に表示）</div>
+      </div>
+    </div>
+    <!-- VOICE GUIDE -->
+    <div style="margin-top:14px">
+      <div class="card-title">🔊 音声ガイド</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn-primary" onclick="speakGuide('setup')">設定手順を読み上げ</button>
+        <button class="btn-primary" onclick="speakGuide('current')">現在の治療内容を読み上げ</button>
+        <button class="btn-primary" onclick="stopSpeech()">■ 停止</button>
+      </div>
+      <div id="voice-status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: MERIDIAN -->
+<div id="tab-meridian" class="tab">
+  <div class="card">
+    <div class="card-title">☯ 経絡・ツボガイド</div>
+    <div class="info">東洋医学の「気（き）」の通り道＝<b>経絡</b>に電極を当てることで、鍼灸・指圧と同様の効果が期待されます。</div>
+    <div class="mer-grid" id="mer-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🔗 治療法との対応</div>
+    <table class="code-table">
+      <thead><tr><th>治療法</th><th>電気療法との対応</th><th>主な効果</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--gold2)">鍼（はり）</td><td>電極をツボに直接当て低周波刺激</td><td>気血の流れ促進・神経調整</td></tr>
+        <tr><td style="color:var(--gold2)">灸（きゅう）</td><td>温熱効果と低周波の組み合わせ</td><td>温め・血行促進・免疫賦活</td></tr>
+        <tr><td style="color:var(--gold2)">指圧・按摩</td><td>電極でツボを持続的に刺激</td><td>筋緊張の緩和・リラクゼーション</td></tr>
+        <tr><td style="color:var(--gold2)">漢方</td><td>体質（証）に合わせたコード選択</td><td>気血水バランスの調整</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB: JOURNAL -->
+<div id="tab-journal" class="tab">
+  <div class="card">
+    <div class="card-title">📔 治療日誌 — 記録する</div>
+    <div class="jnl-form">
+      <div class="jf-group">
+        <label>日付</label>
+        <input class="jf-inp" type="date" id="jdate">
+      </div>
+      <div class="jf-group">
+        <label>症状・部位</label>
+        <input class="jf-inp" type="text" id="jcond" placeholder="例: 肩こり・腰痛">
+      </div>
+      <div class="jf-group">
+        <label>使用コード（カンマ区切り）</label>
+        <input class="jf-inp" type="text" id="jcodes" placeholder="例: 230, 073, 001">
+      </div>
+      <div class="jf-group">
+        <label>治療時間（分）</label>
+        <input class="jf-inp" type="number" id="jtime" placeholder="例: 60">
+      </div>
+      <div class="jf-group">
+        <label>治療後の評価</label>
+        <div class="rating" id="jrating" onclick="setRating(event)">
+          <span class="star" data-v="1">⭐</span>
+          <span class="star" data-v="2">⭐</span>
+          <span class="star" data-v="3">⭐</span>
+          <span class="star" data-v="4">⭐</span>
+          <span class="star" data-v="5">⭐</span>
+        </div>
+      </div>
+      <div class="jf-group">
+        <label>感想・変化</label>
+        <textarea class="jf-ta" id="jnote" placeholder="治療後の体調変化・感想など"></textarea>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveJournal()">💾 記録を保存</button>
+  </div>
+  <div class="card">
+    <div class="card-title">📅 治療記録</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+      <input class="search-inp" type="text" id="jsearch" placeholder="症状・コードで検索…" oninput="renderJournal()" style="max-width:280px">
+      <button class="btn-danger" onclick="if(confirm('全記録を削除しますか？')){localStorage.removeItem('rr_journal');renderJournal()}">🗑 全削除</button>
+    </div>
+    <div id="jnl-list"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- POPUP -->
+<div class="overlay" id="overlay" onclick="closePopup(event)">
+  <div class="popup" id="popup">
+    <button class="popup-close" onclick="closePopup()">✕</button>
+    <h2 id="pt"></h2><div class="popup-sub" id="ps"></div>
+    <div id="pb"></div>
+  </div>
+</div>
+
+<script>
+const RR_CODES = [{"code": "001", "name": "アシドーシス 血液の酸性状態 前ガン状態", "time": 36, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "002", "name": "免疫向上 全身調整", "time": 39, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "003", "name": "組織細胞の活性化(全般)", "time": 39, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "004", "name": "解毒", "time": 15, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "005", "name": "大腸菌 全般 (腸内のバランスを整える)", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "006", "name": "インフルエンザ 風邪(全身のだるさ)", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "007", "name": "神経性おう吐症 周期性おう吐症 胸のむかつき", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "008", "name": "中毒症状の中和 毒素の中和", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "009", "name": "中毒反応全般 (薬物中毒も含む)", "time": 15, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "010", "name": "薬物依存症", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "011", "name": "抗生物質(ストレプトマイシン)後遺症", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "012", "name": "急性の鋭い痛み 激痛", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "013", "name": "線維筋痛症(全身の痛み) パーキンソン病", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "014", "name": "便秘(お通じ作用、整腸作用)", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "015", "name": "神経痛(胸の間、肋骨) 肋間神経痛", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "016", "name": "肋骨痛", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "017", "name": "上腹部の痛み、季肋部痛(肋骨の下)", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "018", "name": "疲労(慢性的)", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "019", "name": "疲労(だるさ、倦怠感、無気力)", "time": 33, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "020", "name": "頭痛", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "021", "name": "片頭痛", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "022", "name": "知能向上", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "023", "name": "てんかん", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "024", "name": "頭部の圧迫感", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "025", "name": "どもり 吃音 構音障害", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "026", "name": "熱中症 日射病", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "027", "name": "乗り物酔い", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "028", "name": "めまい", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "029", "name": "不眠症", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "030", "name": "意識不明・喪失", "time": 12, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "031", "name": "髄膜炎 脳膜炎", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "032", "name": "睡眠障害", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "033", "name": "脳脊椎・中枢神経系 全般", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "034", "name": "脳性(小児)麻痺", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "035", "name": "ダウン症", "time": 6, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "036", "name": "半身不随 片麻痺", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "037", "name": "脳腫瘍 脳の活性化", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "038", "name": "パーキンソン病 腫瘍(全般)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "039", "name": "脳卒中 脳卒中予防", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "040", "name": "難聴 聴覚消失", "time": 48, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "041", "name": "エウスタキオ管(耳管)、中耳炎、難聴", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "042", "name": "耳 全般", "time": 33, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "043", "name": "メニエール症候群", "time": 51, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "044", "name": "眼精疲労", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "045", "name": "眼の炎症 眼トラコーマ", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "046", "name": "結膜炎 まぶたの腫れ", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "047", "name": "白内障", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "048", "name": "緑内障", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "049", "name": "眼 全般", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "050", "name": "ものもらい 麦粒腫(目瞼下垂)", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "051", "name": "嗅覚の減退 消失", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "052", "name": "嗅覚異常", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "053", "name": "鼻かぜ マイコプラズマ感染症(花粉症にも対応)", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "054", "name": "鼻 (全般)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "055", "name": "鼻炎(花粉症にも対応)", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "056", "name": "副鼻腔炎全般① 急性・慢性", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "057", "name": "副鼻腔炎全般② 静脈洞炎 脳静脈血栓症", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "058", "name": "咽頭炎", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "059", "name": "扁桃炎", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "060", "name": "のどの痛み", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "061", "name": "アデノイド 咽頭・扁桃腺の増殖肥大症", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "062", "name": "口腔全般 口内炎", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "063", "name": "口臭", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "064", "name": "歯周炎菌", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "065", "name": "歯肉炎", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "066", "name": "歯槽膿漏 塹壕口内炎", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "067", "name": "歯痛", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "068", "name": "口腔カンジダ症(真菌) →驚口瘡", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "069", "name": "味覚障害 味覚不全", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "070", "name": "頸部 全般", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "071", "name": "股関節の痛み", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "072", "name": "骨盤 全般", "time": 57, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "073", "name": "背中の痛み 背部痛", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "074", "name": "椎間板のずれ(すべり症)骨のずれ", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "075", "name": "ヘルニア①", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "076", "name": "ヘルニア②(頸椎椎間板・腰椎椎間板)", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "077", "name": "むちうち症 頭部障害", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "078", "name": "腰椎 (奇形・変形)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "079", "name": "腰痛", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "080", "name": "花粉症 アレルギー性鼻炎", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "081", "name": "気管支炎", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "082", "name": "気管支全般 炎症", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "083", "name": "くしゃみ", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "084", "name": "結核", "time": 57, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "085", "name": "しゃがれ声", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "086", "name": "しゃっくり", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "087", "name": "ぜんそく", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "088", "name": "低酸素症", "time": 24, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "089", "name": "心臓 全般", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "090", "name": "心膜炎 心嚢炎", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "091", "name": "肺炎 肺全般", "time": 57, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "092", "name": "肺水腫 肺気腫", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "093", "name": "呼吸 全般", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "094", "name": "胸膜炎 胸水", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "095", "name": "アポトーシス、眼瞼(がんけん)下垂症", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "096", "name": "胃炎", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "097", "name": "胃けいれん", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "098", "name": "胃酸過多", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "099", "name": "胃腸内ガス 鼓腸症 膨満", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "100", "name": "胃の膨満", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "101", "name": "回結腸炎 結腸炎 腸閉塞 潰瘍性大腸炎 大腸がん", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "102", "name": "粘膜のかゆみ", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "103", "name": "ぎょう虫 せん虫", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "104", "name": "切れ痔", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "105", "name": "下痢 ノロウイルス", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "106", "name": "肛門のかゆみ", "time": 33, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "107", "name": "いぼ痔、痔核", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "108", "name": "痔ろう、あな痔", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "109", "name": "十二指腸(潰瘍)", "time": 33, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "110", "name": "消化調整", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "111", "name": "消化不良①", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "112", "name": "消化不良②(胸やけを含む)", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "113", "name": "食中毒", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "114", "name": "食道", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "115", "name": "食欲不振", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "116", "name": "臓器の膨満", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "117", "name": "大腸炎(大腸の粘膜)", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "118", "name": "大腸菌 リウマチ熱(細菌性)", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "119", "name": "虫垂炎", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "120", "name": "腸の炎症", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "121", "name": "腸 けいれん", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "122", "name": "腸 全般", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "123", "name": "腸チフス", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "124", "name": "吐き気 悪心", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "125", "name": "直腸がん", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "126", "name": "腹痛", "time": 15, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "127", "name": "慢性的な便秘 整腸作用", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "128", "name": "疝痛", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "129", "name": "便秘(下剤作用、排泄作用)", "time": 6, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "130", "name": "腎炎", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "131", "name": "腎炎(慢性・浮腫を伴う腎炎)、慢性腎不全、慢性腎臓病", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "132", "name": "腎臓結石 胆のう結石 尿路結石", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "133", "name": "腎臓 全般", "time": 39, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "134", "name": "尿道炎 全般 炎症", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "135", "name": "尿路結石 尿道結石 尿砂", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "136", "name": "膀胱炎", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "137", "name": "膀胱", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "138", "name": "夜尿症 遺尿症 頻尿", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "139", "name": "膵臓", "time": 39, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "140", "name": "糖尿病", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "141", "name": "脾臓(肥大)", "time": 18, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "142", "name": "アルコール中毒", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "143", "name": "肝炎(肝炎ウイルス)", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "144", "name": "肝臓 全般・肥大", "time": 30, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "145", "name": "二日酔い", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "146", "name": "肝臓・胆のう・膵臓の機能改善、黄疸", "time": 24, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "147", "name": "胆汁異常 胆汁症", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "148", "name": "胆石", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "149", "name": "胆のう", "time": 42, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "150", "name": "脊椎炎 脊柱間狭窄症", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "151", "name": "動作障害、パーキンソン病", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "152", "name": "ポリオウイルス感染症、灰白髄炎、脊髄性小児麻痺", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "153", "name": "胸腺 全般", "time": 42, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "154", "name": "甲状腺 全般", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "155", "name": "視床下部", "time": 24, "taisei": false, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "156", "name": "副甲状腺 全般", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "157", "name": "インフルエンザ(流感)", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "158", "name": "風邪(胸部・咳)", "time": 33, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "159", "name": "風邪(頭部)", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "160", "name": "発熱 全般", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "161", "name": "流感(インフルエンザ)", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "162", "name": "マンプスウイルス→耳下腺炎 おたふくかぜ 卵巣疾患 難聴", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "163", "name": "小児の免疫向上", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "164", "name": "小児麻痺", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "165", "name": "麻疹ウイルス→麻疹(はしか)", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "166", "name": "アトピー性皮膚炎 丹毒", "time": 48, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "167", "name": "アレルギー 過敏症", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "168", "name": "ヒトパピローマウイルス→子宮頸がん、いぼ", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "169", "name": "おでき(膿がたまって熱をもっているもの)、めんちょう(顔)", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "170", "name": "おでき(傷口が開いて治りかけているもの)", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "171", "name": "細菌性おでき、カルブンケル", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "172", "name": "カンジダ菌（真菌）", "time": 6, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "173", "name": "乾癬", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "174", "name": "湿疹 皮膚炎", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "175", "name": "しもやけ 凍傷", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "176", "name": "じん麻疹 アレルギー疾患", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "177", "name": "じん麻疹", "time": 15, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "178", "name": "ヒトヘルペス3型 → 水疱瘡 水痘", "time": 36, "taisei": false, "relax": true, "gan": false, "nanbyou": false, "kin": true}, {"code": "179", "name": "水ぶくれ", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "180", "name": "ヒトヘルペス3型 → 帯状疱疹", "time": 21, "taisei": false, "relax": true, "gan": false, "nanbyou": false, "kin": true}, {"code": "181", "name": "脱毛症", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "182", "name": "脱毛症 禿頭症(後天性)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "183", "name": "凍傷 凍瘡", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "184", "name": "鶏眼 うおのめ", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "185", "name": "アクネ菌", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "186", "name": "白癬菌 → 足(水虫)、たむし(体部)、いんきん(股部)、しらくも(頭部)", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "187", "name": "皮膚病(出血あり)", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "188", "name": "頭皮環境の改善(ふけ、頭皮のかゆみ)", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "189", "name": "総合ヘルペスウイルス", "time": 45, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": true}, {"code": "190", "name": "水虫", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "191", "name": "虫さされ", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "192", "name": "足の痛み 傷の痛み", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "193", "name": "足の冷え(末梢神経障害)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "194", "name": "ガングリオン バニオン 外反母趾 腱膜瘤(痛み)", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "195", "name": "手の冷え(慢性) 末梢神経障害", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "196", "name": "捻挫(全般)", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "197", "name": "足のむくみ(浮腫)", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "198", "name": "腹水を伴う全身のむくみ", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "199", "name": "MRSA 副腎(活性化)", "time": 24, "taisei": true, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "200", "name": "アクチノマイセス(放線菌) → 放線菌症、歯周病", "time": 36, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": true}, {"code": "201", "name": "ウィルス性疾患 全般", "time": 36, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": true}, {"code": "202", "name": "感染症 伝染性疾患", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "203", "name": "パラサイト(寄生虫、病原体、細菌など)", "time": 48, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "204", "name": "狂犬病", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "205", "name": "腺ペスト", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "206", "name": "天然痘菌、痘瘡菌", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "207", "name": "毒素の中和作用(全般 ボツリヌス菌 プトマイン菌 薬品)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "208", "name": "梅毒菌", "time": 57, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "209", "name": "ハンセン病", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "210", "name": "ブドウ球菌 → 食中毒、皮膚の膿瘍やできもの、心外膜炎など", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "211", "name": "マラリア", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "212", "name": "レンサ球菌 → 歯垢、中耳炎、皮膚感染症、猩紅熱など", "time": 33, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "213", "name": "エイズ 後天性免疫不全症候群", "time": 123, "taisei": false, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "214", "name": "エイズ関連症候群", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "215", "name": "淋菌 → 淋病、細菌性結膜炎", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "216", "name": "黄熱病菌", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "217", "name": "ジフテリア", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": true}, {"code": "218", "name": "猩紅熱(レンサ球菌)", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "219", "name": "炭疽病(炭疽菌)", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "220", "name": "関節(全般・炎症)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "221", "name": "関節(変形性関節症・骨関節炎)", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "222", "name": "関節炎", "time": 69, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "223", "name": "痛風", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "224", "name": "ひざの痛み", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "225", "name": "リウマチ", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "226", "name": "関節リウマチ", "time": 78, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "227", "name": "運動・歩行失調(筋肉)", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "228", "name": "筋肉(修復)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "229", "name": "筋肉のけいれん", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "230", "name": "筋膜修復 肩こり", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "231", "name": "けいれん こむら返り(筋肉の痛み)", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "232", "name": "けいれん・ひきつけ", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "233", "name": "壊血病(ビタミンC欠乏症)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "234", "name": "血液の活性化、血液の浄化", "time": 36, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "235", "name": "血漿・リンパの浄化", "time": 9, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "236", "name": "血栓症 血栓形成", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "237", "name": "血栓性静脈炎 エコノミークラス症候群 静脈瘤炎", "time": 12, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "238", "name": "高血圧", "time": 3, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "239", "name": "高血圧症 過度の精神緊張", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "240", "name": "骨全般の炎症 骨髄炎", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "241", "name": "傷の修復(分泌物の調整)", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "242", "name": "止血", "time": 6, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "243", "name": "低血圧", "time": 3, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "244", "name": "動脈(刺激)", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "245", "name": "動脈硬化症", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "246", "name": "動脈(硬化)", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "247", "name": "血管拡張 動脈瘤 静脈瘤", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "248", "name": "ニコチン中毒", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "249", "name": "白血球の増加作用", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "250", "name": "貧血症", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "251", "name": "リンパ系 全般", "time": 24, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "252", "name": "腺 全般", "time": 39, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "253", "name": "壊死(細胞、組織) 壊死した部分の腐敗", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "254", "name": "神経(運動神経の抑制)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "255", "name": "神経痛(腰のあたり) 坐骨神経痛", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "256", "name": "神経炎(脊髄神経や脳神経の末梢神経の炎症の総称)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "257", "name": "神経過敏 イライラ", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "258", "name": "神経症 ノイローゼ", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "259", "name": "神経衰弱 極度の疲れ(神経性)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "260", "name": "神経(炎症)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "261", "name": "神経痛 全般", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "262", "name": "後頭部神経痛 片頭痛 頭痛", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "263", "name": "トラウマ 心的外傷", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "264", "name": "うつ病 メランコリー", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "265", "name": "うつ病 抑うつ", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "266", "name": "顔面神経麻痺", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "267", "name": "顔面神経症(痛みあり)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "268", "name": "もの忘れ", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "269", "name": "幻覚", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "270", "name": "意識もうろう", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "271", "name": "不整脈", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "272", "name": "精神発達遅滞", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "273", "name": "潰瘍 全般", "time": 12, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "274", "name": "口内炎(悪性・慢性化)", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "275", "name": "がん(内部・外部)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "276", "name": "がん(全般・予防)", "time": 6, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "277", "name": "がん(肉腫、非上皮性悪性腫瘍(骨 軟骨 筋肉 血液))", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "278", "name": "がん(白血病)① ※他のコード(282等)と組み合わせて使用", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "279", "name": "上皮性悪性腫瘍(乳房、子宮、腸管、皮膚、舌など)(ウィルス性)", "time": 12, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "280", "name": "EBウィルス(エプスタインバー・ウイルス)→がん性疾患", "time": 45, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": true}, {"code": "281", "name": "甲状腺腫", "time": 48, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "282", "name": "がん(白血病)②", "time": 33, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "283", "name": "ポリープ", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "284", "name": "腫瘍", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "285", "name": "非上皮性悪性腫瘍(骨 軟骨 筋肉 血液など)(ウィルス性)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "286", "name": "おりもの 子宮筋腫 炎症による不正性器出血", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "287", "name": "月経困難症 月経痛", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "288", "name": "子宮全般① 炎症", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "289", "name": "子宮全般② しこり", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "290", "name": "生理痛 月経痛", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "291", "name": "胎盤(産後排出)", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "292", "name": "不妊症(防止)", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "293", "name": "月経不順(ホルモン異常)", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "294", "name": "卵巣 全般", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "295", "name": "乳房 乳腺", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "296", "name": "乳房の腫瘍", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "297", "name": "乳汁の分泌促進", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "298", "name": "乳腺炎 乳房炎", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "299", "name": "ホットフラッシュ 更年期のぼせ", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "300", "name": "インポテンス 性的不能", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "301", "name": "睾丸炎 精巣炎", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "302", "name": "睾丸水瘤 陰嚢水腫", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "303", "name": "精液漏", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "304", "name": "性腺・生殖腺の炎症", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "305", "name": "前立腺 全般", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "306", "name": "副睾丸炎 精巣上体炎 睾丸(全般・炎症)", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "307", "name": "骨(ひび・骨折)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "308", "name": "骨の形成促進", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "309", "name": "ビタミンD欠乏症(くる病 骨軟化症)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "310", "name": "外傷 損傷 全般", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "311", "name": "切り傷(治癒促進)", "time": 45, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "312", "name": "外科手術(全般 術後回復)", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "313", "name": "打撲傷 打ち身 あざ 内出血", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "314", "name": "やけど(熱による)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "315", "name": "やけど(放射線による)", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "316", "name": "破傷風菌", "time": 30, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "317", "name": "臓器や組織の癒着", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "318", "name": "消毒", "time": 21, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "319", "name": "食細胞の生成 細胞性免疫向上 慢性持続性疾患", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "320", "name": "症候群(全般)", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "321", "name": "肥満", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "322", "name": "カタル 粘膜の炎症 内臓のただれ 潰瘍", "time": 36, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "323", "name": "滑液包炎(関節炎)", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "324", "name": "膠原病 全身性エリテマトーデス 蝶型狼瘡 紅斑性狼瘡 自己免疫疾患", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "325", "name": "狼瘡 全身性エリテマトーデス", "time": 18, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "326", "name": "多発性硬化症", "time": 39, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "327", "name": "筋ジストロフィー", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": true, "kin": false}, {"code": "337", "name": "美容 顔", "time": 15, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "338", "name": "コロナ①", "time": 72, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "339", "name": "コロナ②", "time": 51, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "340", "name": "コロナ③-1", "time": 123, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "341", "name": "美容 腕", "time": 9, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "342", "name": "コロナ③-2", "time": 105, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "343", "name": "美容 ボディ", "time": 24, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "344", "name": "美容 基本", "time": 6, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "345", "name": "チャクラ チェーン", "time": 21, "taisei": false, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "346", "name": "ソルフェジオ周波数チェーン", "time": 27, "taisei": false, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "347", "name": "528Hz", "time": 27, "taisei": false, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "348", "name": "396Hz", "time": 33, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "349", "name": "脊柱周波数チェーン 脊柱矯正", "time": 36, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "350", "name": "健康増進", "time": 81, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "351", "name": "リンパ球活性化", "time": 21, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "352", "name": "アシドーシス スペシャル", "time": 45, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "353", "name": "血液クレンジング", "time": 24, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "354", "name": "SARS2", "time": 84, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "355", "name": "SARS1", "time": 48, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "356", "name": "ケムトレイル", "time": 57, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "357", "name": "アデノウイルス", "time": 42, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": true}, {"code": "358", "name": "水銀の解毒", "time": 36, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "359", "name": "解毒 重金属1", "time": 27, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "360", "name": "解毒 重金属2", "time": 72, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "361", "name": "化学物質過敏症", "time": 27, "taisei": false, "relax": false, "gan": false, "nanbyou": false, "kin": false}, {"code": "362", "name": "肝臓・腎臓の解毒1", "time": 30, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "363", "name": "肝臓・腎臓の解毒2", "time": 78, "taisei": false, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "364", "name": "解毒 アシスト", "time": 36, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "365", "name": "リンパの解毒", "time": 63, "taisei": true, "relax": false, "gan": true, "nanbyou": false, "kin": false}, {"code": "366", "name": "コンディションの回復", "time": 120, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "367", "name": "松果体の活性化", "time": 27, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": false}, {"code": "368", "name": "DNAの修復 RNAの活性化", "time": 36, "taisei": true, "relax": true, "gan": true, "nanbyou": false, "kin": false}, {"code": "369", "name": "リズミック オブ ライフ", "time": 30, "taisei": true, "relax": true, "gan": false, "nanbyou": false, "kin": false}];
+const RR_QUICK = [{"num": "001", "name": "クイック①", "time": "150分", "label": "基本 アンチエイジング", "sub": ["001 アシドーシス", "002 免疫向上", "003 組織細胞の活性化", "234 血液の活性化"]}, {"num": "002", "name": "クイック②", "time": "138分", "label": "血液浄化", "sub": ["234 血液活性化", "252 腺", "251 リンパ", "247 血管拡張", "141 脾臓"]}, {"num": "003", "name": "クイック③", "time": "126分", "label": "ウイルス除去", "sub": ["201 ウイルス全般", "280 EBウイルス", "144 肝臓", "004 解毒"]}, {"num": "004", "name": "クイック④", "time": "135分", "label": "ウイルス真菌", "sub": ["200 アクチノミセス", "068 口腔カンジダ", "201 ウイルス全般", "144 肝臓", "004 解毒"]}, {"num": "005", "name": "クイック⑤", "time": "147分", "label": "ヘルペスウイルス", "sub": ["189 総合ヘルペスウイルス", "178 ヒトヘルペス3型(水疱)", "180 ヒトヘルペス3型(帯状疱疹)", "144 肝臓", "004 解毒"]}, {"num": "006", "name": "クイック⑥", "time": "114分", "label": "疲労回復", "sub": ["088 低酸素", "018 慢性疲労", "019 倦怠感", "001 アシドーシス"]}, {"num": "007", "name": "クイック⑦", "time": "114分", "label": "心機能", "sub": ["089 心臓", "247 血管拡張", "271 不整脈", "234 血液活性化"]}, {"num": "008", "name": "クイック⑧", "time": "129分", "label": "ホルモン強化", "sub": ["153 胸腺", "155 視床下部", "199 副腎", "252 腺"]}, {"num": "009", "name": "クイック⑨", "time": "126分", "label": "不眠症", "sub": ["029 不眠症", "032 睡眠障害", "251 リンパ", "002 免疫向上 全身調整"]}, {"num": "010", "name": "クイック⑩", "time": "144分", "label": "呼吸器改善", "sub": ["088 低酸素", "091 肺全般", "092 肺水腫", "001 アシドーシス"]}, {"num": "011", "name": "クイック⑪", "time": "123分", "label": "肩こり", "sub": ["234 血液の活性化", "073 背中の痛み・こり", "227 筋肉疲労", "001 アシドーシス"]}, {"num": "012", "name": "クイック⑫", "time": "141分", "label": "風邪", "sub": ["157 インフルエンザ", "158 風邪(咳・胸部)", "159 風邪(頭部)", "161 風邪全般"]}, {"num": "013", "name": "クイック⑬", "time": "117分", "label": "浮腫み", "sub": ["197 足の浮腫み", "198 全身の浮腫み", "133 腎臓", "004 解毒"]}, {"num": "014", "name": "クイック⑭", "time": "123分", "label": "腰痛", "sub": ["001 アシドーシス", "079 腰痛", "133 腎臓", "073 背中の痛み・こり"]}, {"num": "015", "name": "クイック⑮", "time": "111分", "label": "消化不良", "sub": ["110 消化調整", "111 消化不良", "112 胸やけ", "096 胃炎"]}, {"num": "016", "name": "クイック⑯", "time": "135分", "label": "臓器の膨満", "sub": ["099 胃腸内ガス", "100 胃の膨満", "116 臓器の膨満", "001 アシドーシス"]}, {"num": "017", "name": "クイック⑰", "time": "87分", "label": "前立腺", "sub": ["305 前立腺", "185 アクネ菌", "144 肝臓", "004 解毒"]}, {"num": "018", "name": "クイック⑱", "time": "111分", "label": "婦人科", "sub": ["286 子宮筋腫", "288 子宮頚管炎", "289 子宮頚腺のこり", "155 視床下部"]}, {"num": "019", "name": "クイック⑲", "time": "117分", "label": "冷え性", "sub": ["001 アシドーシス", "234 血液の活性化", "193 足の冷え", "195 手の冷え"]}, {"num": "020", "name": "クイック⑳", "time": "114分", "label": "肝臓強化", "sub": ["280 EBウイルス", "146 肝臓機能改善", "144 肝臓", "004 解毒"]}, {"num": "021", "name": "クイック㉑", "time": "138分", "label": "腎臓強化", "sub": ["133 腎臓", "130 腎炎", "002 免疫向上", "004 解毒"]}, {"num": "022", "name": "クイック㉒", "time": "177分", "label": "アトピー", "sub": ["166 丹毒", "001 アシドーシス", "122 腸全般", "133 腎臓", "144 肝臓"]}, {"num": "023", "name": "クイック㉓", "time": "63分", "label": "チャクラの浄化", "sub": ["チャクラチェーンを繰り返しプログラムしています。"]}, {"num": "024", "name": "クイック㉔", "time": "81分", "label": "ソルフェジオ周波数", "sub": ["ソルフェジオ周波数を繰り返しプログラムしています。"]}];
+const RR_SLEEP = [{"num": "025", "name": "就寝時①", "time": "336分", "label": "血液の浄化", "sub": ["001 アシドーシス", "234 血液の活性化", "252 腺", "251 リンパ", "247 血管拡張", "141 脾臓", "002 免疫向上", "213 後天性免疫不全"]}, {"num": "026", "name": "就寝時②", "time": "255分", "label": "若返り（ホルモンのバランスを整える）", "sub": ["153 胸腺", "155 視床下部", "139 膵臓", "199 副腎", "156 副甲状腺", "154 甲状腺", "002 免疫向上", "252 腺"]}, {"num": "027", "name": "就寝時③", "time": "267分", "label": "ウイルス除去（真菌と寄生虫）", "sub": ["200 アクチノミセス", "068 口腔カンジダ", "280 EBウイルス", "203 パラサイト", "201 ウイルス全般", "144 肝臓", "133 腎臓", "004 解毒"]}, {"num": "028", "name": "就寝時④", "time": "258分", "label": "ウイルス除去（ヘルペスウイルス）", "sub": ["168 ヒトパピローマウイルス", "189 総合ヘルペスウイルス", "178 ヒトヘルペス3型（水疱瘡）", "180 ヒトヘルペス3型（帯状疱疹）", "201 ウイルス全般", "144 肝臓", "133 腎臓", "004 解毒"]}, {"num": "029", "name": "就寝時⑤", "time": "351分", "label": "疲労回復", "sub": ["088 低酸素", "018 慢性疲労", "019 倦怠感", "234 血液活性化", "002 免疫向上 全身調整", "003 組織細胞の活性化", "001 アシドーシス", "213 後天性免疫不全"]}, {"num": "030", "name": "就寝時⑥", "time": "297分", "label": "各臓器のメンテナンス", "sub": ["089 心臓", "091 肺", "149 胆のう", "139 膵臓", "199 副腎", "133 腎臓", "144 肝臓", "002 免疫向上 全身調整"]}];
+
+// ===== CONDITIONS DATA =====
+const CONDITIONS = [
+  {id:'katakori',label:'肩こり',emoji:'🤷',codes:[230,073,227,001],q:'011',
+   tsubo:['肩井(GB21)','天柱(BL10)','風池(GB20)','大椎(GV14)'],mer:'胆経・膀胱経',
+   note:'肩から首にかけて電極配置。肩井→天柱を結ぶラインが効果的。',
+   front:[{t:'+',x:72,y:72,l:'肩井L'},{t:'-',x:128,y:72,l:'肩井R'}],
+   back:[{t:'+',x:88,y:60,l:'天柱L'},{t:'-',x:112,y:60,l:'天柱R'},{t:'+',x:85,y:70,l:'肩中兪L'},{t:'-',x:115,y:70,l:'肩中兪R'}],
+   side:[{t:'+',x:75,y:68,l:'肩井'},{t:'-',x:90,y:58,l:'天柱'}]},
+  {id:'youtsuu',label:'腰痛',emoji:'🧍',codes:[79,73,133,001],q:'014',
+   tsubo:['腎兪(BL23)','命門(GV4)','志室(BL52)','委中(BL40)'],mer:'膀胱経・督脈',
+   note:'腰部両脇に横配置。腎兪（腰の両脇）と命門（中央）を刺激。',
+   front:[{t:'+',x:85,y:155,l:'腎兪L'},{t:'-',x:115,y:155,l:'腎兪R'}],
+   back:[{t:'+',x:85,y:155,l:'腎兪L'},{t:'-',x:115,y:155,l:'腎兪R'},{t:'+',x:100,y:158,l:'命門'}],
+   side:[{t:'+',x:90,y:155,l:'腎兪'},{t:'-',x:100,y:215,l:'委中'}]},
+  {id:'hiza',label:'膝の痛み',emoji:'🦵',codes:[224,220,133,001],q:'014',
+   tsubo:['梁丘(ST34)','血海(SP10)','内膝眼(EX-LE4)','足三里(ST36)'],mer:'胃経・脾経',
+   note:'膝の上下に電極配置。内外膝眼を囲むように。',
+   front:[{t:'+',x:84,y:213,l:'梁丘L'},{t:'-',x:84,y:235,l:'足三里L'},{t:'+',x:116,y:213,l:'血海R'},{t:'-',x:116,y:235,l:'内膝眼R'}],
+   back:[{t:'+',x:82,y:217,l:'委中L'},{t:'-',x:82,y:240,l:'承山L'}],
+   side:[{t:'+',x:84,y:213,l:'梁丘'},{t:'-',x:84,y:235,l:'足三里'}]},
+  {id:'hiroukantatsu',label:'疲労・倦怠感',emoji:'😴',codes:[19,88,18,2],q:'006',
+   tsubo:['足三里(ST36)','三陰交(SP6)','関元(CV4)','気海(CV6)'],mer:'胃経・任脈',
+   note:'クイック006コース推奨。腹部・下腿に配置。',
+   front:[{t:'+',x:100,y:128,l:'気海'},{t:'-',x:100,y:138,l:'関元'},{t:'+',x:82,y:238,l:'足三里L'},{t:'-',x:118,y:238,l:'足三里R'}],
+   back:[{t:'+',x:100,y:155,l:'命門'},{t:'-',x:100,y:60,l:'大椎'}],
+   side:[{t:'+',x:82,y:238,l:'足三里'},{t:'-',x:100,y:128,l:'気海'}]},
+  {id:'fumin',label:'不眠症',emoji:'🌙',codes:[29,32,257,2],q:'009',
+   tsubo:['神門(HT7)','安眠穴(EX)','百会(GV20)','三陰交(SP6)'],mer:'心経・督脈',
+   note:'クイック009コース。就寝前に使用。手首内側の神門が特に効果的。',
+   front:[{t:'+',x:48,y:140,l:'神門L'},{t:'-',x:152,y:140,l:'神門R'}],
+   back:[{t:'+',x:100,y:18,l:'百会'},{t:'-',x:88,y:58,l:'安眠L'},{t:'+',x:112,y:58,l:'安眠R'}],
+   side:[{t:'+',x:100,y:18,l:'百会'},{t:'-',x:48,y:140,l:'神門'}]},
+  {id:'zutsu',label:'頭痛',emoji:'🤕',codes:[20,21,262,1],q:'011',
+   tsubo:['百会(GV20)','太陽(EX-HN5)','風池(GB20)','合谷(LI4)'],mer:'督脈・胆経',
+   note:'後頭部・首筋重点。片頭痛には側頭部にも配置。',
+   front:[{t:'+',x:78,y:20,l:'太陽L'},{t:'-',x:122,y:20,l:'太陽R'}],
+   back:[{t:'+',x:100,y:18,l:'百会'},{t:'-',x:88,y:58,l:'風池L'},{t:'+',x:112,y:58,l:'風池R'}],
+   side:[{t:'+',x:80,y:18,l:'太陽'},{t:'-',x:90,y:58,l:'風池'}]},
+  {id:'hieshou',label:'冷え性',emoji:'🥶',codes:[1,234,193,195],q:'019',
+   tsubo:['関元(CV4)','命門(GV4)','三陰交(SP6)','湧泉(KI1)'],mer:'任脈・腎経',
+   note:'クイック019コース。腹部温めながら下肢に電極配置。',
+   front:[{t:'+',x:100,y:128,l:'関元'},{t:'-',x:82,y:238,l:'三陰交L'},{t:'+',x:118,y:238,l:'三陰交R'}],
+   back:[{t:'+',x:100,y:155,l:'命門'},{t:'-',x:94,y:268,l:'湧泉L'},{t:'+',x:106,y:268,l:'湧泉R'}],
+   side:[{t:'+',x:100,y:128,l:'関元'},{t:'-',x:82,y:238,l:'三陰交'}]},
+  {id:'meneki',label:'免疫力向上',emoji:'🛡️',codes:[2,3,1,234],q:'001',
+   tsubo:['足三里(ST36)','合谷(LI4)','関元(CV4)','大椎(GV14)'],mer:'胃経・大腸経',
+   note:'クイック001（基本）コース推奨。全身の免疫活性化。',
+   front:[{t:'+',x:100,y:65,l:'大椎'},{t:'-',x:100,y:128,l:'関元'}],
+   back:[{t:'+',x:82,y:238,l:'足三里L'},{t:'-',x:118,y:238,l:'足三里R'}],
+   side:[{t:'+',x:100,y:65,l:'大椎'},{t:'-',x:82,y:238,l:'足三里'}]},
+  {id:'shouka',label:'消化不良・胃',emoji:'🫃',codes:[110,111,96,1],q:'015',
+   tsubo:['中脘(CV12)','足三里(ST36)','内関(PC6)','太白(SP3)'],mer:'任脈・胃経',
+   note:'クイック015コース。みぞおち周辺に電極配置。食後1時間以上あけて。',
+   front:[{t:'+',x:100,y:108,l:'中脘'},{t:'-',x:100,y:128,l:'気海'},{t:'+',x:82,y:238,l:'足三里L'},{t:'-',x:118,y:238,l:'足三里R'}],
+   back:[{t:'+',x:85,y:118,l:'脾兪L'},{t:'-',x:115,y:118,l:'胃兪R'}],
+   side:[{t:'+',x:100,y:108,l:'中脘'},{t:'-',x:82,y:238,l:'足三里'}]},
+  {id:'kekkatsu',label:'高血圧',emoji:'❤️‍🔥',codes:[238,239,1,234],q:'007',
+   tsubo:['太衝(LR3)','曲池(LI11)','足三里(ST36)','太溪(KI3)'],mer:'肝経・大腸経',
+   note:'医師への相談が必須。肝経・大腸経のツボを重点的に。',
+   front:[{t:'+',x:50,y:118,l:'曲池L'},{t:'-',x:150,y:118,l:'曲池R'}],
+   back:[{t:'+',x:84,y:258,l:'太衝L'},{t:'-',x:116,y:258,l:'太衝R'}],
+   side:[{t:'+',x:50,y:118,l:'曲池'},{t:'-',x:84,y:258,l:'太衝'}]},
+  {id:'allergy',label:'アレルギー・花粉症',emoji:'🤧',codes:[167,80,55,2],q:'022',
+   tsubo:['合谷(LI4)','迎香(LI20)','足三里(ST36)','三陰交(SP6)'],mer:'大腸経・胃経',
+   note:'鼻・副鼻腔周辺と合谷（手の甲）に電極配置。',
+   front:[{t:'+',x:48,y:130,l:'合谷L'},{t:'-',x:152,y:130,l:'合谷R'},{t:'+',x:88,y:28,l:'迎香L'},{t:'-',x:112,y:28,l:'迎香R'}],
+   back:[{t:'+',x:82,y:238,l:'足三里L'},{t:'-',x:118,y:238,l:'足三里R'}],
+   side:[{t:'+',x:90,y:28,l:'迎香'},{t:'-',x:48,y:130,l:'合谷'}]},
+  {id:'tounyou',label:'糖尿病',emoji:'🩸',codes:[140,139,133,1],q:'021',
+   tsubo:['膵兪(BL20)','脾兪(BL20)','足三里(ST36)','三陰交(SP6)'],mer:'膀胱経・脾経',
+   note:'背部膵兪・脾兪に電極配置。定期的な医師の管理が必要。',
+   front:[{t:'+',x:82,y:238,l:'足三里L'},{t:'-',x:118,y:238,l:'足三里R'}],
+   back:[{t:'+',x:85,y:122,l:'膵兪L'},{t:'-',x:115,y:122,l:'膵兪R'}],
+   side:[{t:'+',x:90,y:122,l:'膵兪'},{t:'-',x:82,y:238,l:'足三里'}]},
+];
+
+const TSUBO_DATA = {
+  '足三里(ST36)':{meridian:'胃経',effect:'消化促進・免疫力向上・疲労回復。万能ツボ。',loc:'膝の外側下方3寸（約10cm）、脛骨の外側',codes:[2,19,350]},
+  '肩井(GB21)':{meridian:'胆経',effect:'肩こり・首の痛み・頭痛の緩和。リラクゼーション効果。',loc:'肩の最も高い部分の中央',codes:[230,73]},
+  '天柱(BL10)':{meridian:'膀胱経',effect:'後頭部痛・首こり・眼精疲労・自律神経調整。',loc:'後頭骨の下際、首の後ろの両脇',codes:[20,73]},
+  '腎兪(BL23)':{meridian:'膀胱経',effect:'腰痛・腎機能強化・生殖機能・冷え・疲労。',loc:'第2腰椎棘突起の外側1.5寸',codes:[79,133]},
+  '合谷(LI4)':{meridian:'大腸経',effect:'頭痛・歯痛・顔面疾患・免疫力向上。体の万能ツボ。',loc:'親指と人差し指の間の付け根のふくらみ',codes:[20,2,80]},
+  '三陰交(SP6)':{meridian:'脾経',effect:'婦人科疾患・冷え・むくみ・消化機能・リラクゼーション。',loc:'内くるぶしから上方3寸（約8cm）',codes:[193,195,290]},
+  '百会(GV20)':{meridian:'督脈',effect:'頭痛・めまい・不眠・自律神経調整・精神安定。',loc:'頭頂部、左右の耳を結んだ線の中点',codes:[20,21,29]},
+  '関元(CV4)':{meridian:'任脈',effect:'生殖機能・冷え・免疫力・全身の元気を補う。',loc:'へそから4指下（約6cm下方）',codes:[1,2,290]},
+  '神門(HT7)':{meridian:'心経',effect:'不眠・動悸・不安・ストレス・精神安定。',loc:'手首の内側横紋、小指側のくぼみ',codes:[29,257,263]},
+  '風池(GB20)':{meridian:'胆経',effect:'頭痛・めまい・風邪・耳鳴り・自律神経。',loc:'後頭部、耳の後ろの骨の下、首の筋肉の外側',codes:[20,80]},
+  '中脘(CV12)':{meridian:'任脈',effect:'胃の不調・消化促進・食欲不振・胃痛。',loc:'へそとみぞおちの中間点',codes:[96,110,111]},
+  '湧泉(KI1)':{meridian:'腎経',effect:'冷え・疲労・腎機能・高血圧・不眠。足の裏の万能ツボ。',loc:'足の裏、前1/3の中央くぼみ',codes:[1,238,29]},
+};
+
+const MERIDIANS = [
+  {name:'肺経（LU）',emoji:'🫁',tsubo:'尺沢(LU5)・列缺(LU7)・魚際(LU10)',related:'呼吸器・皮膚・免疫',color:'#7de8f5'},
+  {name:'大腸経（LI）',emoji:'🦷',tsubo:'合谷(LI4)・曲池(LI11)・肩髃(LI15)',related:'腸・鼻・歯・頭部',color:'#e8b84b'},
+  {name:'胃経（ST）',emoji:'🫃',tsubo:'天枢(ST25)・足三里(ST36)・内庭(ST44)',related:'消化・四肢・顔面',color:'#f5d07a'},
+  {name:'脾経（SP）',emoji:'🩸',tsubo:'三陰交(SP6)・血海(SP10)・大包(SP21)',related:'消化・血・婦人科',color:'#c878e8'},
+  {name:'心経（HT）',emoji:'❤️',tsubo:'神門(HT7)・少海(HT3)・極泉(HT1)',related:'心臓・精神・不眠',color:'#e84b6e'},
+  {name:'膀胱経（BL）',emoji:'💧',tsubo:'腎兪(BL23)・委中(BL40)・天柱(BL10)',related:'腰背・泌尿器・脳神経',color:'#4b8ee8'},
+  {name:'腎経（KI）',emoji:'🫘',tsubo:'湧泉(KI1)・太溪(KI3)・復溜(KI7)',related:'腎・泌尿器・生命エネルギー',color:'#4be8c8'},
+  {name:'心包経（PC）',emoji:'💗',tsubo:'内関(PC6)・大陵(PC7)・労宮(PC8)',related:'心臓・精神・胸部',color:'#e87878'},
+  {name:'三焦経（TE）',emoji:'🌀',tsubo:'外関(TE5)・翳風(TE17)・天井(TE10)',related:'耳・側頭部・免疫',color:'#e8c840'},
+  {name:'胆経（GB）',emoji:'💚',tsubo:'風池(GB20)・肩井(GB21)・陽陵泉(GB34)',related:'側頭部・目・筋肉',color:'#38c77a'},
+  {name:'肝経（LR）',emoji:'🍀',tsubo:'太衝(LR3)・行間(LR2)・期門(LR14)',related:'目・筋肉・感情・血圧',color:'#78c878'},
+  {name:'督脈（GV）',emoji:'⬆️',tsubo:'命門(GV4)・大椎(GV14)・百会(GV20)',related:'脊椎・脳・全陽経の統括',color:'#e8784b'},
+  {name:'任脈（CV）',emoji:'⬇️',tsubo:'関元(CV4)・気海(CV6)・中脘(CV12)',related:'腹部・生殖器・全陰経の統括',color:'#b0a0e8'},
+];
+
+// ===== STATE =====
+let currentCond=null, currentView='front', filterMode='all', codePage=1, codePageSize=30;
+let devOn=false, devRunning=false, devMode='quick', devCode=1, devLevel=3, devTimer=null, devRemain=0;
+let jRating=0;
+
+// ===== INIT =====
+function init(){
+  renderCondGrid();
+  renderMeridianGrid();
+  renderCodeTable();
+  renderQuickTable();
+  renderSleepTable();
+  renderJournal();
+  renderBodySvg();
+  // Set today's date
+  document.getElementById('jdate').value = new Date().toISOString().split('T')[0];
+}
+
+// ===== TABS =====
+function switchTab(id){
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    const ids=['chat','treat','codes','device','meridian','journal'];
+    b.classList.toggle('on',ids[i]===id);
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+}
+
+// ===== BODY SVG =====
+function renderBodySvg(){
+  const svg=document.getElementById('body-svg');
+  const col='rgba(0,212,232,0.35)';
+  svg.innerHTML=`
+    <ellipse cx="100" cy="26" rx="20" ry="24" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <rect x="91" y="49" width="18" height="16" rx="3" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <path d="M70 65 L130 65 L136 168 L64 168 Z" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <path d="M70 70 L44 78 L36 138 L48 140 L54 98 L70 88" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <path d="M130 70 L156 78 L164 138 L152 140 L146 98 L130 88" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <path d="M82 168 L72 252 L86 252 L94 194 L100 194" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <path d="M118 168 L128 252 L114 252 L106 194 L100 194" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <line x1="100" y1="65" x2="100" y2="168" stroke="rgba(0,212,232,0.12)" stroke-width="1" stroke-dasharray="4,4"/>
+    <path d="M90 78 Q82 118 84 163" stroke="rgba(232,184,75,0.18)" stroke-width="1" fill="none" stroke-dasharray="3,7"/>
+    <path d="M110 78 Q118 118 116 163" stroke="rgba(232,184,75,0.18)" stroke-width="1" fill="none" stroke-dasharray="3,7"/>
+  `;
+}
+
+// ===== ELECTRODE RENDER =====
+function renderElectrodes(cond,view){
+  const area=document.getElementById('body-area');
+  area.querySelectorAll('.ep,.ep-lbl').forEach(e=>e.remove());
+  const pts=cond[view]||cond.front||[];
+  pts.forEach(p=>{
+    const dot=document.createElement('div');
+    dot.className=`ep ${p.t==='+'?'pos':'neg'}`;
+    dot.style.left=p.x+'%'; dot.style.top=p.y+'%';
+    dot.textContent=p.t;
+    dot.title=p.l;
+    dot.onclick=()=>showTsubo(p.l);
+    area.appendChild(dot);
+    const lbl=document.createElement('div');
+    lbl.className='ep-lbl';
+    lbl.style.left=(p.x>50?(p.x-2)+'%':(p.x+4)+'%');
+    lbl.style.top=(parseFloat(p.y)+3.5)+'%';
+    lbl.textContent=p.l;
+    area.appendChild(lbl);
+  });
+  document.getElementById('ep-info').innerHTML=
+    `<b>${cond.label}:</b> ${pts.map(p=>`${p.t==='+'?'＋':'ー'}${p.l}`).join(' / ')}<br><small>${cond.note}</small>`;
+}
+
+function setView(v,btn){
+  currentView=v;
+  document.querySelectorAll('.vb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(currentCond) renderElectrodes(currentCond,v);
+}
+
+// ===== CONDITIONS =====
+function renderCondGrid(){
+  const g=document.getElementById('cond-grid');
+  g.innerHTML=CONDITIONS.map(c=>`<button class="cb" id="cb-${c.id}" onclick="selectCond('${c.id}')">${c.emoji?`<span class="cem">${c.emoji}</span>`:''}${c.label}</button>`).join('');
+}
+
+function selectCond(id){
+  document.querySelectorAll('.cb').forEach(b=>b.classList.remove('on'));
+  const btn=document.getElementById('cb-'+id);
+  if(btn)btn.classList.add('on');
+  const c=CONDITIONS.find(x=>x.id===id);
+  if(!c)return;
+  currentCond=c;
+  renderElectrodes(c,currentView);
+  renderCodeRec(c);
+  renderTsuboSec(c);
+  document.getElementById('treat-warn').style.display='block';
+  setStatus(`<b>${c.label}</b> の治療プロトコルを表示中`);
+  switchTab('treat');
+  const qc=RR_QUICK.find(q=>q.num===c.q.toString().padStart(3,'0'));
+  const qname=qc?`クイック${qc.num}（${qc.label}）`:'';
+  botMsg(`<b>${c.label}</b>の治療プロトコルです。<br>
+    推奨コード：${c.codes.map(n=>`<span class="chip cyan">${String(n).padStart(3,'0')}</span>`).join(' ')}<br>
+    ${qname?`おすすめクイックコード：<b>${qname}</b><br>`:''}
+    関連ツボ：${c.tsubo.join('・')}<br>
+    ${c.note}<br>
+    <small>電極配置タブ → 前面/背面/側面で配置確認できます。</small>`);
+}
+
+function renderCodeRec(c){
+  const el=document.getElementById('code-rec');
+  el.innerHTML=c.codes.map(n=>{
+    const d=RR_CODES.find(x=>x.code===String(n).padStart(3,'0'));
+    if(!d)return '';
+    return `<div class="cr-row">
+      <div class="cr-num">${d.code}</div>
+      <div style="flex:1"><div class="cr-name">${d.name}</div>
+      <div class="cr-time">⏱ ${d.time}分</div></div>
+      ${d.taisei?'<span class="mk t">♥</span>':''}
+      ${d.relax?'<span class="mk r">☆</span>':''}
+      ${d.gan?'<span class="mk g">☺</span>':''}
+    </div>`;
+  }).join('');
+}
+
+function renderTsuboSec(c){
+  const sec=document.getElementById('tsubo-sec');
+  sec.style.display='block';
+  const list=document.getElementById('tsubo-list');
+  list.innerHTML=c.tsubo.map(t=>`<span class="tt" onclick="showTsubo('${t}')">${t}</span>`).join('');
+  // Animated tsubo chain
+  const anim=document.getElementById('tsubo-anim-sec');
+  anim.innerHTML='<div class="card-title" style="font-size:12px;margin-bottom:6px">☯ ツボ刺激チェーン</div>';
+  c.tsubo.forEach((t,i)=>{
+    const pt=document.createElement('div');pt.style.display='flex';pt.style.flexDirection='column';pt.style.alignItems='center';
+    pt.innerHTML=`<div class="tsubo-point" onclick="showTsubo('${t}')" style="animation-delay:${i*0.4}s">${i+1}</div><div class="tsubo-name">${t.split('(')[0]}</div>`;
+    anim.appendChild(pt);
+    if(i<c.tsubo.length-1){const line=document.createElement('div');line.className='meridian-line';anim.appendChild(line);}
+  });
+}
+
+// ===== CODE TABLE =====
+let codeFilter='all';
+function setFilter(f){
+  codeFilter=f; codePage=1;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('fb-'+f)?.classList.add('on');
+  if(f==='all') document.getElementById('fb-all').classList.add('on');
+  renderCodeTable();
+}
+setFilter('all');
+
+function renderCodeTable(){
+  const q=(document.getElementById('code-search')?.value||'').trim().toLowerCase();
+  let data=RR_CODES.filter(d=>{
+    const matchQ=!q||d.code.includes(q)||d.name.toLowerCase().includes(q)||d.name.includes(q);
+    const matchF=codeFilter==='all'||(codeFilter==='t'&&d.taisei)||(codeFilter==='r'&&d.relax)||(codeFilter==='g'&&d.gan)||(codeFilter==='n'&&d.nanbyou)||(codeFilter==='k'&&d.kin);
+    return matchQ&&matchF;
+  });
+  const total=data.length, pages=Math.ceil(total/codePageSize);
+  if(codePage>pages) codePage=1;
+  const slice=data.slice((codePage-1)*codePageSize, codePage*codePageSize);
+  const tb=document.getElementById('code-tbody');
+  tb.innerHTML=slice.map(d=>`<tr onclick="openCodePopup('${d.code}')">
+    <td><span class="code-num">${d.code}</span></td>
+    <td style="color:var(--white)">${d.name}</td>
+    <td><span class="time-chip">${d.time}分</span></td>
+    <td>${d.taisei?'<span class="mk t">♥</span>':''}${d.relax?'<span class="mk r">☆</span>':''}${d.gan?'<span class="mk g">☺</span>':''}${d.nanbyou?'<span class="mk n">◆</span>':''}${d.kin?'<span class="mk k">◎</span>':''}</td>
+  </tr>`).join('');
+  // Pagination
+  const pg=document.getElementById('pagination');
+  if(pages<=1){pg.innerHTML='';return;}
+  let html=`<span class="pg-info">${total}件中 ${(codePage-1)*codePageSize+1}〜${Math.min(codePage*codePageSize,total)}件</span>`;
+  if(codePage>1) html+=`<button class="pg-btn" onclick="codePage--;renderCodeTable()">‹ 前</button>`;
+  const start=Math.max(1,codePage-2), end=Math.min(pages,codePage+2);
+  for(let i=start;i<=end;i++) html+=`<button class="pg-btn ${i===codePage?'on':''}" onclick="codePage=${i};renderCodeTable()">${i}</button>`;
+  if(codePage<pages) html+=`<button class="pg-btn" onclick="codePage++;renderCodeTable()">次 ›</button>`;
+  pg.innerHTML=html;
+}
+
+function openCodePopup(code){
+  const d=RR_CODES.find(x=>x.code===code);
+  if(!d)return;
+  openPopup(d.code+' '+d.name,'RRコード詳細',
+    `<b>治療時間:</b> ${d.time}分<br><br>
+     <b>分類マーク:</b><br>
+     ${d.taisei?'♥ <b>体質改善</b> — 日々の有害物を取り除き、こころとからだの調子を整える<br>':''}
+     ${d.relax?'☆ <b>リラックス</b> — ストレスから解放されるように<br>':''}
+     ${d.gan?'☺ <b>ガン予防</b> — 現在症状がなくても予防のために<br>':''}
+     ${d.nanbyou?'◆ <b>難病</b> — 治療法が確立されていない病気・症状<br>':''}
+     ${d.kin?'◎ <b>菌・ウイルス</b> — 細菌やウイルスが原因の病気・症状<br>':''}
+     <br><b>デバイス設定:</b> コード番号 <span class="chip cyan">${d.code}</span> を入力してください。`
+  );
+}
+
+function renderQuickTable(){
+  const el=document.getElementById('quick-table');
+  el.innerHTML=`<div style="overflow-x:auto"><table class="code-table">
+    <thead><tr><th>No.</th><th>プログラム名</th><th>時間</th><th>内容</th></tr></thead>
+    <tbody>${RR_QUICK.map(q=>`<tr>
+      <td><span class="code-num">${q.num}</span></td>
+      <td style="color:var(--white)">${q.label}</td>
+      <td><span class="time-chip">${q.time}</span></td>
+      <td><div style="display:flex;flex-wrap:wrap;gap:4px">${q.sub.map(s=>{const c=s.split(' ')[0];return `<span class="chip cyan" onclick="openCodePopup('${c.padStart(3,'0')}')" style="cursor:pointer">${s}</span>`}).join('')}</div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function renderSleepTable(){
+  const el=document.getElementById('sleep-table');
+  el.innerHTML=`<div style="overflow-x:auto"><table class="code-table">
+    <thead><tr><th>No.</th><th>プログラム名</th><th>時間</th><th>内容</th></tr></thead>
+    <tbody>${RR_SLEEP.map(q=>`<tr>
+      <td><span class="code-num">${q.num}</span></td>
+      <td style="color:var(--white)">${q.label}</td>
+      <td><span class="time-chip">${q.time}</span></td>
+      <td><div style="display:flex;flex-wrap:wrap;gap:4px">${q.sub.map(s=>{const c=s.split(' ')[0];return `<span class="chip cyan" onclick="openCodePopup('${c.padStart(3,'0')}')" style="cursor:pointer">${s}</span>`}).join('')}</div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ===== MERIDIAN =====
+function renderMeridianGrid(){
+  const g=document.getElementById('mer-grid');
+  g.innerHTML=MERIDIANS.map(m=>`<div class="mc" onclick="openPopup('${m.name}','経絡・主要ツボ','<b>関連する症状・機能:</b> ${m.related}<br><br><b>主要ツボ:</b><br>${m.tsubo}<br><br>この経絡に沿って電極を配置することで、経絡の流れを活性化させ、関連する臓腑の機能を整えます。')">
+    <div class="mc-name" style="color:${m.color}">${m.emoji} ${m.name}</div>
+    <div class="mc-info"><b>ツボ:</b> ${m.tsubo}<br><b>関連:</b> ${m.related}</div>
+  </div>`).join('');
+}
+
+// ===== TSUBO POPUP =====
+function showTsubo(key){
+  const k=Object.keys(TSUBO_DATA).find(k=>key.includes(k.split('(')[0]))||key;
+  const d=TSUBO_DATA[k];
+  if(!d){openPopup(key,'ツボ',`<b>${key}</b>は重要な経穴です。電極を当てて低周波刺激を行うことで、鍼と同様の効果が期待されます。`);return;}
+  openPopup(key,`${d.meridian}の経穴`,
+    `<b>場所:</b> ${d.loc}<br><br><b>効果:</b> ${d.effect}<br><br><b>関連コード:</b> ${d.codes.map(c=>`<span class="chip cyan" onclick="openCodePopup('${String(c).padStart(3,'0')}')">${String(c).padStart(3,'0')}</span>`).join(' ')}`);
+}
+
+// ===== POPUP =====
+function openPopup(t,s,b){
+  document.getElementById('pt').textContent=t;
+  document.getElementById('ps').textContent=s;
+  document.getElementById('pb').innerHTML=b;
+  document.getElementById('overlay').classList.add('open');
+}
+function closePopup(e){
+  if(!e||e.target===document.getElementById('overlay')||e.target.classList.contains('popup-close'))
+    document.getElementById('overlay').classList.remove('open');
+}
+
+// ===== DEVICE =====
+function dPower(){
+  devOn=!devOn;
+  if(devOn){document.getElementById('ds').textContent='0001';document.getElementById('vled').className='led onc';document.getElementById('cled').className='led onc';dUpdateLEDs();}
+  else{if(devRunning)dStop();document.getElementById('ds').textContent='----';['vled','cled'].forEach(id=>document.getElementById(id).className='led');for(let i=1;i<=5;i++)document.getElementById('l'+i).className='led';}
+}
+function dUp(){if(!devOn)return;devCode=Math.min(devCode+1,369);dUpdateScreen();}
+function dDown(){if(!devOn)return;devCode=Math.max(devCode-1,1);dUpdateScreen();}
+function dMemory(){if(!devOn)return;devMode=devMode==='quick'?'direct':'quick';dUpdateScreen();}
+function dDisplay(){if(!devOn)return;const d=document.getElementById('ds');d.style.color='#fff';setTimeout(()=>d.style.color='',300);}
+function dOutput(){}
+function dStart(){
+  if(!devOn){dPower();return;}
+  if(devRunning){dStop();return;}
+  devRunning=true;
+  document.getElementById('dstart').style.background='rgba(232,75,110,0.4)';
+  document.getElementById('vled').className='led on';
+  document.getElementById('cled').className='led on';
+  const d=RR_CODES.find(x=>x.code===String(devCode).padStart(3,'0'));
+  devRemain=(d?d.time:27)*60;
+  devTimer=setInterval(()=>{
+    devRemain--;
+    if(devRemain<=0){dStop();return;}
+    const m=Math.floor(devRemain/60),s=devRemain%60;
+    document.getElementById('ds').textContent=String(m).padStart(2,'0')+String(s).padStart(2,'0');
+  },1000);
+}
+function dStop(){
+  devRunning=false;clearInterval(devTimer);
+  document.getElementById('dstart').style.background='';
+  document.getElementById('vled').className='led onc';document.getElementById('cled').className='led onc';
+  dUpdateScreen();
+}
+function dReset(){dStop();devCode=1;devMode='quick';if(devOn)document.getElementById('ds').textContent='0001';}
+function dLevel(v){
+  devLevel=parseInt(v);document.getElementById('lv').textContent=v;
+  dUpdateLEDs();
+  const pct=(v/5)*100;
+  document.getElementById('lvsl').style.background=`linear-gradient(to right,var(--cyan) ${pct}%,rgba(255,255,255,.1) ${pct}%)`;
+}
+function dUpdateLEDs(){for(let i=1;i<=5;i++)document.getElementById('l'+i).className=i<=devLevel?'led on':'led';}
+function dUpdateScreen(){const p=devMode==='direct'?'1':'0';document.getElementById('ds').textContent=p+String(devCode).padStart(3,'0');}
+
+// ===== VOICE GUIDE =====
+function speakGuide(type){
+  if(!('speechSynthesis' in window)){alert('このブラウザは音声合成に対応していません');return;}
+  stopSpeech();
+  let text='';
+  if(type==='setup'){
+    text='リズミックレメディの設定手順です。ステップ1。右側面の電源ボタンを押してオンにします。ゼロゼロゼロイチと表示されます。ステップ2。パッドを患部に当て、アウトプット1端子にパットケーブルを接続します。ステップ3。上下スイッチでコード番号を選択します。ステップ4。複数コードを設定する場合は、メモリーボタンを押してイチゼロゼロイチ表示に変えてから入力します。ステップ5。スタートストップボタンを押して開始します。オレンジ色のLEDが点灯し、動作を開始します。';
+  } else if(type==='current'){
+    if(currentCond){
+      const codeTexts=currentCond.codes.map(n=>{const d=RR_CODES.find(x=>x.code===String(n).padStart(3,'0'));return 'コード'+String(n).padStart(3,'0')+(d?'、'+d.name:'')+(d?'、時間'+d.time+'分':'');}).join('。次に');
+      text='現在の治療内容は'+currentCond.label+'です。推奨コードは、'+codeTexts+'。関連ツボは'+currentCond.tsubo.join('、')+'です。';
+    } else {
+      text='症状が選択されていません。チャット画面または治療タブで症状を選択してください。';
+    }
+  }
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.lang='ja-JP';utt.rate=0.95;utt.pitch=1.0;
+  const vs=document.getElementById('voice-status');
+  vs.textContent='🔊 読み上げ中…';vs.className='speaking';
+  utt.onend=()=>{vs.textContent='読み上げ完了';vs.className=''};
+  utt.onerror=()=>{vs.textContent='音声エラー';vs.className=''};
+  speechSynthesis.speak(utt);
+}
+function stopSpeech(){speechSynthesis.cancel();document.getElementById('voice-status').textContent='';document.getElementById('voice-status').className='';}
+
+// ===== JOURNAL =====
+function setRating(e){
+  const star=e.target.closest('.star');if(!star)return;
+  jRating=parseInt(star.dataset.v);
+  document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<jRating));
+}
+function saveJournal(){
+  const date=document.getElementById('jdate').value;
+  const cond=document.getElementById('jcond').value.trim();
+  const codes=document.getElementById('jcodes').value.trim();
+  const time=document.getElementById('jtime').value;
+  const note=document.getElementById('jnote').value.trim();
+  if(!date||!cond){alert('日付と症状は必須です');return;}
+  const journal=JSON.parse(localStorage.getItem('rr_journal')||'[]');
+  journal.unshift({id:Date.now(),date,cond,codes,time,note,rating:jRating});
+  localStorage.setItem('rr_journal',JSON.stringify(journal));
+  document.getElementById('jcond').value='';document.getElementById('jcodes').value='';
+  document.getElementById('jtime').value='';document.getElementById('jnote').value='';
+  jRating=0;document.querySelectorAll('.star').forEach(s=>s.classList.remove('on'));
+  renderJournal();
+  document.getElementById('jdate').value=new Date().toISOString().split('T')[0];
+}
+function deleteJournal(id){
+  let j=JSON.parse(localStorage.getItem('rr_journal')||'[]');
+  j=j.filter(x=>x.id!==id);
+  localStorage.setItem('rr_journal',JSON.stringify(j));
+  renderJournal();
+}
+function renderJournal(){
+  const q=(document.getElementById('jsearch')?.value||'').toLowerCase();
+  let j=JSON.parse(localStorage.getItem('rr_journal')||'[]');
+  if(q) j=j.filter(x=>(x.cond+x.codes+x.note).toLowerCase().includes(q));
+  const el=document.getElementById('jnl-list');
+  if(!j.length){el.innerHTML='<div class="jnl-empty">📔 治療記録はありません。<br>治療後に記録を追加しましょう。</div>';return;}
+  el.innerHTML=j.map(x=>`<div class="jnl-item">
+    <div class="ji-head">
+      <span class="ji-date">${x.date}</span>
+      <span class="ji-cond">${x.cond}</span>
+      <span class="ji-rate">${x.rating?'⭐'.repeat(x.rating):''}</span>
+      <button class="btn-danger" onclick="deleteJournal(${x.id})">削除</button>
+    </div>
+    ${x.codes?`<div class="ji-codes">${x.codes.split(/[,、]/).map(c=>c.trim()).filter(Boolean).map(c=>`<span class="cc">${c}</span>`).join('')}</div>`:''}
+    ${x.time?`<div style="font-size:11.5px;color:var(--white2);margin-bottom:5px">⏱ ${x.time}分</div>`:''}
+    ${x.note?`<div class="ji-note">${x.note}</div>`:''}
+  </div>`).join('');
+}
+
+// ===== CHAT =====
+function qs(t){processInput(t);}
+function sendMsg(){const i=document.getElementById('ci');const t=i.value.trim();if(!t)return;i.value='';processInput(t);}
+function botMsg(html){
+  const m=document.getElementById('chat-msgs');
+  const t=document.createElement('div');t.className='msg b';
+  t.innerHTML=`<div class="av">RR</div><div class="bubble"><div style="display:flex;gap:4px;align-items:center"><span style="width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1s infinite"></span><span style="width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1s infinite;animation-delay:.2s"></span><span style="width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1s infinite;animation-delay:.4s"></span></div></div>`;
+  m.appendChild(t);m.scrollTop=m.scrollHeight;
+  setTimeout(()=>{t.querySelector('.bubble').innerHTML=html;m.scrollTop=m.scrollHeight;},700);
+}
+function processInput(text){
+  const m=document.getElementById('chat-msgs');
+  const um=document.createElement('div');um.className='msg u';
+  um.innerHTML=`<div class="av">👤</div><div class="bubble">${text}</div>`;
+  m.appendChild(um);m.scrollTop=m.scrollHeight;
+
+  const lower=text;
+  const condMap=[
+    ['肩こり','katakori'],['首の痛み','katakori'],['肩が','katakori'],
+    ['腰痛','youtsuu'],['腰が','youtsuu'],['腰','youtsuu'],
+    ['膝','hiza'],['ひざ','hiza'],
+    ['疲労','hiroukantatsu'],['疲れ','hiroukantatsu'],['だるい','hiroukantatsu'],['倦怠','hiroukantatsu'],['無気力','hiroukantatsu'],
+    ['不眠','fumin'],['眠れ','fumin'],['睡眠','fumin'],['寝つき','fumin'],
+    ['頭痛','zutsu'],['頭が痛','zutsu'],['偏頭痛','zutsu'],['片頭痛','zutsu'],
+    ['冷え','hieshou'],['手足が冷','hieshou'],['冷え性','hieshou'],
+    ['免疫','meneki'],['体力低下','meneki'],['風邪をひき','meneki'],
+    ['消化不良','shouka'],['胃の','shouka'],['胃が','shouka'],['食欲不振','shouka'],
+    ['高血圧','kekkatsu'],['血圧','kekkatsu'],
+    ['アレルギー','allergy'],['花粉症','allergy'],['鼻炎','allergy'],['鼻水','allergy'],
+    ['糖尿病','tounyou'],['血糖','tounyou'],
+  ];
+
+  // Also search RR_CODES
+  const codeMatch=RR_CODES.find(d=>d.name.includes(text)||d.code===text.padStart(3,'0'));
+
+  let matched=null;
+  for(const [kw,id] of condMap){if(lower.includes(kw)){matched=id;break;}}
+
+  if(matched){
+    selectCond(matched);
+  } else if(codeMatch){
+    botMsg(`コード<span class="chip cyan">${codeMatch.code}</span>「${codeMatch.name}」が見つかりました。<br>
+      治療時間: <b>${codeMatch.time}分</b><br>
+      デバイスで設定し、お体の症状に合わせてご使用ください。`);
+  } else {
+    const suggestions=RR_CODES.filter(d=>d.name.includes(text.slice(0,3))).slice(0,3);
+    botMsg(`「${text}」について:<br>
+      ${suggestions.length?`関連コード候補: ${suggestions.map(d=>`<span class="chip cyan">${d.code} ${d.name}</span>`).join(' ')}<br>`:'' }
+      症状ボタンから選択するか、より具体的な症状・部位をお聞かせください。<br>
+      <small>例: 「右肩が痛い」「夜眠れない」「膝がこわばる」「消化が悪い」</small>`);
+  }
+}
+
+// ===== STATUS =====
+function setStatus(html){document.getElementById('stxt').innerHTML=html;}
+
+// ===== START =====
+init();
+</script>
+</body></html>
